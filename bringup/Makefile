@@ -12,7 +12,7 @@ PORT ?= /dev/cu.usbserial-0001
 
 IDF = . $(IDF_EXPORT) > /dev/null && idf.py
 
-PROGRAMS = chip-check i2c-scan sht31-read
+PROGRAMS = chip-check i2c-scan sht31-read encoder-check oled-check
 
 help:
 	@echo "programs: $(PROGRAMS)"

@@ -21,6 +21,8 @@ If flashing fails with "Connecting......", hold the DevKit's BOOT button while i
 | `chip-check` | Does it run code, and does GPIO2 work? | chip model, flash size, MAC, `reset reason: power on`, and the DevKit LED toggling. On the carrier board D5 blinks too. |
 | `i2c-scan` | Is the I2C bus healthy, and what's on it? | `SDA idle: high (ok)`, `SCL idle: high (ok)`, then `0x44 SHT3x` once the SHT31 is wired to GPIO21/22 |
 | `sht31-read` | Does the SHT31 give sane readings? | `T = 22.xx C ... RH = 4x %` with no CRC errors |
+| `oled-check` | Does the SSD1306 at `0x3C` initialise and draw? | `ACK at 0x3C`, then a border, diagonal and checkerboard on the screen that inverts every second |
+| `encoder-check` | Does the KY-040 on GPIO25/26/27 work, and how many transitions per detent? | idle `CLK=1 DT=1 SW=1`, then CLK/DT changes and a step count as you turn, `SW=0 (pressed)` on click |
 
 Reading the failures:
 - `reset reason: BROWNOUT`: the supply sagged. Try another USB cable or port.
@@ -34,11 +36,10 @@ Reading the failures:
 |---|---|---|
 | Status LED | 2 | D5 (also the DevKit's own LED) |
 | I2C SDA / SCL | 21 / 22 | J5, J6, J7 |
+| KY-040 CLK / DT / SW | 25 / 26 / 27 | J10 pins 2, 3, 4 |
 
 ## Still to write (when the parts arrive)
 
 | Program | Checks |
 |---|---|
-| `encoder-check` | KY-040 on GPIO25/26/27: rotation direction and the click, printed as events |
-| `oled-check` | SSD1306 at `0x3C`: draws a test pattern |
 | `buzzer-check` | passive buzzer on GPIO33: a short tone sweep |

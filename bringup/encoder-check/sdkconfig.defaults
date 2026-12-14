@@ -1,0 +1,4 @@
+# DevKit V1 modules have 4 MB of flash
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+# 1 ms poll loop needs a 1 kHz tick (default 100 Hz turns a 1 ms delay into 0 ticks and starves the idle task)
+CONFIG_FREERTOS_HZ=1000
