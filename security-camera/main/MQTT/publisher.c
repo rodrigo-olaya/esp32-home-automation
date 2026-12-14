@@ -96,8 +96,6 @@ void mqtt_init() {
 }
 
 void publish_data( camera_fb_t *fb) {
-    ESP_LOGI(TAG, "Attempting to publish");
-    // Note: removed unnecessary 100ms delay that was holding the frame buffer locked
 
     const char* mqtt_payload = (const char*)fb->buf;
 
@@ -107,9 +105,5 @@ void publish_data( camera_fb_t *fb) {
 
     if (message_id < 0) {
         ESP_LOGE(TAG, "Message was not sent, returned %d", message_id);
-    }else {
-    ESP_LOGI(TAG, "Published successfully, msg_id: %d, size: %d bytes", message_id, fb->len);
-
-    message_id = esp_mqtt_client_publish(mqtt_client, BARCODE_SCANNER_CAM_TOPIC, mqtt_payload, fb->len, 0, false);
-}
+    }
 }

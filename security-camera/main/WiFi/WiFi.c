@@ -6,7 +6,6 @@ static EventGroupHandle_t wifi_event_group;
 static const int WIFI_CONNECTED_BIT = BIT0;
 static const int WIFI_FAIL_BIT = BIT1;
 static int retry_count = 0;
-static const int MAX_RETRY = 5;
 
 static void wifi_event_handler(void* arg, esp_event_base_t event_base,
                                 int32_t event_id, void* event_data)
@@ -15,16 +14,12 @@ static void wifi_event_handler(void* arg, esp_event_base_t event_base,
         ESP_LOGI(WIFI_TAG, "WiFi started, connecting...");
         esp_wifi_connect();
     } else if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
-        if (retry_count < MAX_RETRY) {
-            // Wait before retrying to avoid "association refused"
-            vTaskDelay(pdMS_TO_TICKS(2000));
-            esp_wifi_connect();
-            retry_count++;
-            ESP_LOGI(WIFI_TAG, "Retry connection %d/%d", retry_count, MAX_RETRY);
-        } else {
-            xEventGroupSetBits(wifi_event_group, WIFI_FAIL_BIT);
-            ESP_LOGE(WIFI_TAG, "Failed to connect after %d attempts", MAX_RETRY);
-        }
+        // Never give up: the router may be slow to come back after a power cut, or the signal may
+        // drop for a while. Wait a moment between attempts to avoid "association refused".
+        vTaskDelay(pdMS_TO_TICKS(2000));
+        esp_wifi_connect();
+        retry_count++;
+        ESP_LOGI(WIFI_TAG, "Retry connection %d", retry_count);
     } else if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
         ip_event_got_ip_t* event = (ip_event_got_ip_t*) event_data;
         ESP_LOGI(WIFI_TAG, "Connected! IP: " IPSTR, IP2STR(&event->ip_info.ip));
@@ -76,6 +71,7 @@ void WiFi_init() {
     
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
     ESP_ERROR_CHECK(esp_wifi_start());
+    ESP_ERROR_CHECK(esp_wifi_set_ps(WIFI_PS_NONE));   // no modem sleep: lower latency, steadier frame rate
     
     // Wait for connection (or failure)
     EventBits_t bits = xEventGroupWaitBits(wifi_event_group,

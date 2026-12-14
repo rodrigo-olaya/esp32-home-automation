@@ -48,10 +48,10 @@
         .ledc_timer = LEDC_TIMER_0,
         .ledc_channel = LEDC_CHANNEL_0,
 
-        .pixel_format = PIXFORMAT_GRAYSCALE,//YUV422,GRAYSCALE,RGB565,JPEG
-        .frame_size = FRAMESIZE_VGA, // 1024x768 – more pixels for barcode detection vs SVGA 800x600
+        .pixel_format = PIXFORMAT_JPEG, // the dashboard shows these frames as image/jpeg (was GRAYSCALE for barcode work, which nothing reads now)
+        .frame_size = FRAMESIZE_VGA, // 640x480: good detail for a room, small enough to send several times a second
 
-        .jpeg_quality = 4, //0-63, for OV series camera sensors, lower number means higher quality
+        .jpeg_quality = 12, //0-63, lower number means higher quality and bigger frames. 10-14 is the usual balance (4 was for barcodes)
         .fb_count = 2, // 2 buffers required for CAMERA_GRAB_LATEST continuous mode
         .grab_mode = CAMERA_GRAB_LATEST // Always grab the newest frame instead of waiting for empty buffer
     };
