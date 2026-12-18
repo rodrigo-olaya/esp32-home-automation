@@ -12,11 +12,15 @@ LDFLAGS  = -L/usr/local/lib -lCppUTest -lCppUTestExt
 # Test files (C++)
 CPP_SRCS = \
 	main_tdd.cpp \
-	encoder_tdd.cpp
+	encoder_tdd.cpp \
+	button_tdd.cpp \
+	ui_tdd.cpp
 
 # Firmware sources under test (C), paths relative to ../main
 C_SRCS = \
-	encoder/encoder.c
+	encoder/encoder.c \
+	button/button.c \
+	ui/ui.c
 
 OBJDIR = obj
 OBJS = $(CPP_SRCS:%.cpp=$(OBJDIR)/%.o) $(C_SRCS:%.c=$(OBJDIR)/%.o)
